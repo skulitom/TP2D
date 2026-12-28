@@ -14,3 +14,11 @@ public/dist
 ### VisualStudioCode Patch ###
 # Ignore all local history of files
 .history
+
+# Browser edition
+/dist/
+/test-results/
+/playwright-report/
+/blob-report/
+/.playwright/
+/standalone/

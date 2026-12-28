@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#06052c">
+    <meta name="description" content="Defend your starfighter one keystroke at a time in Typer Space, a free pixel-art typing arcade game.">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <title>Typer Space — Typing Arcade</title>
+  </head>
+  <body>
+    <main id="app">
+      <section id="home" class="screen" aria-label="Typer Space main menu">
+        <canvas id="sky" class="backdrop" aria-hidden="true"></canvas>
+        <header class="toolbar">
+          <button id="records" class="record" aria-label="View high scores">
+            <i data-icon="trophy"></i>
+            <span>HIGH SCORE<strong id="best">000000</strong><small id="difficulty" hidden></small></span>
+          </button>
+          <div class="tools">
+            <button class="square" data-action="mute" aria-label="Mute sound" title="Mute sound"><i data-icon="sound"></i></button>
+            <button class="square" data-action="settings" aria-label="Settings" title="Settings"><i data-icon="gear"></i></button>
+            <button class="square" data-action="fullscreen" aria-label="Full screen" title="Full screen"><i data-icon="fullscreen"></i></button>
+          </div>
+        </header>
+        <div class="splash">
+          <h1 aria-label="Typer Space">
+            <canvas id="title" aria-hidden="true">Typer Space</canvas>
+            <i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i>
+          </h1>
+          <div class="ship"><canvas id="fighter" aria-hidden="true"></canvas></div>
+          <div class="main-options">
+            <button id="start" class="arcade primary"><i data-icon="play"></i>START GAME</button>
+            <button id="help" class="arcade secondary"><i data-icon="help"></i>HOW TO PLAY</button>
+            <div class="selector" role="group" aria-label="Players">
+              <button id="previous" aria-label="Fewer players"><i data-icon="arrow"></i></button>
+              <span id="players" aria-live="polite">1 PLAYER</span>
+              <button id="next" aria-label="More players"><i data-icon="arrow"></i></button>
+            </div>
+            <span id="party-note" hidden>Pass &amp; play · 60s turns</span>
+          </div>
+        </div>
+      </section>
+      <section id="game" tabindex="-1" class="screen" aria-label="Game" hidden>
+        <div id="space" class="backdrop"></div>
+        <header class="instruments">
+          <div class="score-group">
+            <span>SCORE</span>
+            <strong id="score">000000</strong>
+            <span id="combo" hidden></span>
+          </div>
+          <div class="wave-group">
+            <strong id="wave">WAVE 01</strong>
+            <div class="meter"><div id="progress"></div></div>
+            <span id="pilot" hidden></span>
+          </div>
+          <div class="tools">
+            <div id="hearts" role="img" aria-label="5 of 5 hearts"></div>
+            <button class="square" data-action="mute" aria-label="Mute sound" title="Mute sound"><i data-icon="sound"></i></button>
+            <button id="pause" class="square" aria-label="Pause game" title="Pause game (Esc)"><i data-icon="pause"></i></button>
+          </div>
+        </header>
+        <div id="field" aria-label="Incoming targets">
+          <canvas class="backdrop" aria-hidden="true"></canvas>
+          <div id="banner" role="status" hidden><strong></strong><span></span></div>
+        </div>
+        <footer class="readouts">
+          <button id="nova" disabled>
+            <span>NOVA</span><kbd>SPACE</kbd>
+            <span class="meter"><span id="charge"></span></span>
+          </button>
+          <span id="hint" role="status"></span>
+          <div class="typing-stats">
+            <div><strong id="wpm">0</strong>WPM</div>
+            <div><strong id="accuracy">100%</strong>ACCURACY</div>
+          </div>
+        </footer>
+        <div id="keyboard" aria-label="On-screen keyboard" hidden></div>
+      </section>
+      <dialog id="overlay" aria-labelledby="dialog-title"></dialog>
+    </main>
+    <noscript>Please enable JavaScript to play Typer Space.</noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

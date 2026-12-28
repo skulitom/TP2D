@@ -1,0 +1,29 @@
+{
+  "name": "typer-space",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A pixel-art typing arcade game for the web.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mts",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "build:standalone": "npm run typecheck && node scripts/standalone.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "6.0.0",
+    "@fontsource/press-start-2p": "6.0.0"
+  }
+}
