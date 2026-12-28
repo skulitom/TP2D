@@ -1,0 +1,91 @@
+name: Test and deploy Typer Space
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep releases in order, even when several pushes arrive during a build.
+concurrency:
+  group: typer-space-${{ github.ref }}
+  queue: max
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: published
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Publish the tested files to gh-pages
+        run: |
+          test -s dist/index.html
+          test -f dist/.nojekyll
+          echo "$GITHUB_SHA" > dist/version.txt
+          rsync -a --delete --exclude='/.git' dist/ published/
+          cd published
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git diff --cached --quiet || git commit -m "Publish Typer Space from $GITHUB_SHA"
+          git push origin HEAD:gh-pages
+      - name: Request a Pages build and verify the live revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A push made with GITHUB_TOKEN does not trigger a Pages build on its own.
+          pages="repos/$GITHUB_REPOSITORY/pages"
+          url=$(gh api "$pages" --jq .html_url)
+          gh api --method POST "$pages/builds"
+          for attempt in {1..48}; do
+            if curl -fsSL --max-time 10 "${url%/}/version.txt?rev=$GITHUB_SHA" | cmp -s - dist/version.txt; then
+              echo "Published [$GITHUB_SHA]($url)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The live site did not return revision $GITHUB_SHA"
+          gh api "$pages/builds/latest"
+          exit 1
