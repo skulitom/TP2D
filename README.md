@@ -40,17 +40,11 @@ The on-screen keyboard appears automatically on touch devices. You can also forc
 
 ## Update the live game
 
-The source lives on `master`. GitHub Pages serves the root of the [`gh-pages` branch](https://github.com/skulitom/TP2D/tree/gh-pages). Pushing to `master` alone leaves the live game unchanged.
+Push or merge to `master` to deploy. The [GitHub Actions workflow](.github/workflows/pages.yml) installs dependencies, runs the unit tests, builds the site and runs the browser tests. Each successful build publishes the contents of `dist/` to [`gh-pages`](https://github.com/skulitom/TP2D/tree/gh-pages). Pull requests run the same checks without publishing.
 
-To publish an update, run the [verification steps](#verify-changes) on the version you want to release. From the repository root, publish the resulting `dist/` directory to `origin` with the following command.
+Check [deployment runs](https://github.com/skulitom/TP2D/actions/workflows/pages.yml) for progress. The workflow verifies the [live version](https://skulitom.github.io/TP2D/version.txt) against the source commit and compares the live home page with the tested build. If a test fails, the previous game stays live. To retry a deployment, choose **Run workflow** on `master`.
 
-```sh
-npx gh-pages@6.3.0 -d dist --dotfiles
-```
-
-This includes the `.nojekyll` file. Check the [Pages deployment](https://github.com/skulitom/TP2D/deployments/github-pages) for the latest release.
-
-For automatic releases, switch **Settings → Pages → Build and deployment → Source** to **GitHub Actions**, then move the [optional workflow](docs/pages-workflow.yml) to `.github/workflows/pages.yml` and push it to `master`. It tests pull requests and publishes successful builds from `master`. Once enabled, the workflow replaces the manual publish command.
+Keep **Settings → Pages** set to **Deploy from a branch** with `gh-pages` and `/ (root)`. The workflow manages this branch using GitHub's built-in token. No personal token or manual publishing command is needed.
 
 ### Other build options
 

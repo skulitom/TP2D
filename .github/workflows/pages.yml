@@ -71,16 +71,26 @@ jobs:
           git add --all
           git diff --cached --quiet || git commit -m "Publish Typer Space from $GITHUB_SHA"
           git push origin HEAD:gh-pages
-      - name: Request a Pages build and verify the live revision
+      - name: Verify the live Pages release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A push made with GITHUB_TOKEN does not trigger a Pages build on its own.
           pages="repos/$GITHUB_REPOSITORY/pages"
           url=$(gh api "$pages" --jq .html_url)
-          gh api --method POST "$pages/builds"
+          release=$(git -C published rev-parse HEAD)
+
+          # Give the branch publisher time to start. Request a build only if
+          # GitHub skipped the bot push or a previous attempt failed.
+          sleep 10
+          latest=$(gh api "$pages/builds/latest" --jq 'select(.status != "errored") | .commit')
+          if [ "$latest" != "$release" ]; then
+            gh api --method POST "$pages/builds"
+          fi
+
           for attempt in {1..48}; do
-            if curl -fsSL --max-time 10 "${url%/}/version.txt?rev=$GITHUB_SHA" | cmp -s - dist/version.txt; then
+            query="rev=$GITHUB_SHA&check=$attempt"
+            if curl -fsL --max-time 10 "${url%/}/version.txt?$query" | cmp -s - dist/version.txt &&
+               curl -fsL --max-time 10 "${url%/}/?$query" | cmp -s - dist/index.html; then
               echo "Published [$GITHUB_SHA]($url)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
